@@ -1,9 +1,9 @@
 {
-  "name": "hyperrealistic-3d-ember-run",
+  "name": "hyperrealistic-3d-temple-escape",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Hyperrealistic 3D Ember Run, an original 3D endless runner for the browser",
+  "description": "Hyperrealistic 3D Temple Escape, an original 3D endless runner for the browser",
   "scripts": {
     "build": "node build.mjs"
   },

@@ -1,9 +1,9 @@
-# Hyperrealistic 3D Ember Run
+# Hyperrealistic 3D Temple Escape
 An original 3D endless runner for the browser. All models, characters and sounds are original.
 
 Build output:
 - `dist/` is the website: page, game code, 3D data, icons, `robots.txt`, `sitemap.xml`. Vercel serves this folder as it is.
-- `offline/hyperrealistic-3d-ember-run.html` is the whole game in one file; it opens without internet.
+- `offline/hyperrealistic-3d-temple-escape.html` is the whole game in one file; it opens without internet.
 - The web address is the `SITE` line at the top of `build.mjs`. Change it there and rebuild; every tag, robots.txt and sitemap follow.
 
 Controls: left/right (or swipe) change lane and turn at walls · up jump · down slide · E (or tap the gauge) ember rush · P pause.

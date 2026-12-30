@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://hyperrealistic-3d-ember-run.vercel.app/sitemap.xml
+Sitemap: https://hyperrealistic-3d-temple-escape.vercel.app/sitemap.xml
