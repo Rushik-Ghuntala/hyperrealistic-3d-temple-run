@@ -1,0 +1,33 @@
+// The Undermason: follows the path you ran. Every foot is planted on the road and stays there until it is lifted.
+import {THREE,GEO} from './lib.js';
+const V=THREE.Vector3,M4=THREE.Matrix4,N=18,K=.72,FE=15,L1=.61*K,L2=.785*K,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),UP=new V(0,1,0);
+const size=i=>i<3?.84+.055*i:i>N-7?1-.075*(i-N+7):1;
+export class Beast{constructor(scene,mat){for(const k of['seg','legU','legL','legT','feel','bhead','mand'])GEO[k].scale(K,K,K);const I=(k,n)=>{const m=new THREE.InstancedMesh(GEO[k],mat,n);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;scene.add(m);return m};this.seg=I('seg',N);this.lU=I('legU',N*2+2);this.lL=I('legL',N*2+2);this.lT=I('legT',N*2+2);this.fe=I('feel',FE*2);this.head=I('bhead',1);this.md=I('mand',2);this.all=[this.seg,this.lU,this.lL,this.lT,this.fe,this.head,this.md];[this.head,this.md,this.fe,this.lU,this.lL,this.lT,this.seg].forEach((m,i)=>m.renderOrder=-9+i);this.light=new THREE.PointLight(0xff6420,0,10,1.8);scene.add(this.light);this.trail=[];this.gap=14;this.D=0;this.t=0;this.att=0;this.ph=0;this.look=0;this.hits=[];this.on=[];this.lock=[]}
+ reset(o,f){this.trail=[];for(let i=-60;i<=0;i++)this.trail.push({p:o.clone().addScaledVector(f,i*.5),d:i*.5});this.D=0;this.last=undefined}
+ mark(p,dd){this.D+=dd;const l=this.trail.at(-1);if(this.D-l.d>.4){this.trail.push({p:p.clone().setY(Math.max(p.y,-.2)*.0),d:this.D});if(this.trail.length>110)this.trail.shift()}}
+ at(d,o){const T=this.trail;let i=T.length-2;while(i>0&&T[i].d>d)i--;const a=T[i],b=T[i+1],k=(d-a.d)/Math.max(.01,b.d-a.d);return o.lerpVectors(a.p,b.p,k)}
+ update(dt,v,P){this.t+=dt;const t=this.t,show=this.gap<13;this.hits.length=0;for(const m of this.all)m.visible=show;this.light.intensity=show?(8.5+1.5*Math.sin(t*9)*Math.sin(t*5.3))*cl(1-this.gap/12):0;
+  // how fast the body really moves, so the feet can keep up with it exactly
+  const pos=this.D-this.gap,sp=dt>0?cl((pos-(this.last??pos))/dt,0,30):0;this.last=pos;this.sp=(this.sp||0)+(sp-(this.sp||0))*(1-Math.exp(-dt*9));if(!show)return;
+  const DU=.60,A=.20+.016*this.sp,at=this.att,mv=cl(this.sp/9);this.ph+=dt*(this.sp*DU/(2*A)+.10);
+  const q=new V(),f=new V(),r=new V(),W=(d,o)=>{this.at(d,o);this.at(d-.9,q);f.subVectors(o,q).setY(0);if(f.lengthSq()<1e-6)f.set(0,0,-1);f.normalize();r.set(-f.z,0,f.x);o.addScaledVector(r,Math.sin(d*.62+t*2.0)*(.12+.20*mv));o.y=.60+.035*Math.sin(d*1.5-t*(2+7*mv))+.012*Math.sin(t*2.1+d);return o};
+  const frame=(o,fw,up,s=1,roll=0)=>{const z=fw.clone().negate(),x=new V().crossVectors(up,z).normalize(),y=new V().crossVectors(z,x),m=new M4().makeBasis(x,y,z);if(roll)m.multiply(new M4().makeRotationZ(roll));return m.scale(new V(s,s,s)).setPosition(o)};
+  // a bone from a to b, its back turned up
+  const bone=(m,i,a,b,up,s)=>{const x=b.clone().sub(a).normalize(),z=new V().crossVectors(x,up).normalize(),y=new V().crossVectors(z,x);m.setMatrixAt(i,new M4().makeBasis(x,y,z).scale(new V(s,s,s)).setPosition(a))};
+  let li=0,d=pos;const leg=(H,F,X,s,sc,tuck)=>{const a=L1*sc,b=L2*sc,an=F.clone().addScaledVector(X,-s*.34*K*sc);an.y+=.29*K*sc+tuck;const e=an.clone().sub(H);let l=e.length();e.divideScalar(l);if(l>(a+b)*.985){l=(a+b)*.985;an.copy(H).addScaledVector(e,l)}const c=cl((a*a+l*l-b*b)/(2*a*l),-1,1),n=UP.clone().addScaledVector(e,-UP.dot(e)).normalize(),kn=H.clone().addScaledVector(e,a*c).addScaledVector(n,a*Math.sqrt(1-c*c));bone(this.lU,li,H,kn,UP,sc);bone(this.lL,li,kn,an,UP,sc);bone(this.lT,li++,an,F,UP,sc)};
+  // one curve through every ring, so the neck lifts and bends without opening
+  const C=[],DS=[];for(let i=0;i<=N+1;i++){const s0=i<1?1:size(Math.min(i-1,N-1));if(i==1)d-=1.0*K;else if(i>1)d-=K*.97*(s0+size(i-2))*.5;DS.push(d);const o=W(d,new V());o.y+=(at*([.86,.62,.34,.12,.02][i]||0))+([.13,.06][i]||0)-(i>N-4?(i-N+4)*.03:0);C.push(o)}
+  for(let i=0;i<=N;i++){const h=i==0,sc=h?1:size(i-1);d=DS[i];const o=C[i],fw=(h?C[0].clone().sub(C[1]):C[i-1].clone().sub(C[i+1])).normalize(),rear=at*([.86,.62,.34,.12,.02][i]||0);
+   if(h){f.copy(fw).setY(0).normalize();fw.y-=.10+at*.62+.05*Math.sin(t*3.1)}
+   if(h){let y=0;if(P){q.copy(P).sub(o).setY(0).normalize();y=cl(Math.asin(cl(f.z*q.x-f.x*q.z,-1,1))*-1,-.45,.45)}this.look+=(y+.10*Math.sin(t*1.3)*(1-at)-this.look)*(1-Math.exp(-dt*5));fw.applyAxisAngle(UP,-this.look).normalize();o.copy(C[1]).addScaledVector(C[0].clone().sub(C[1]).normalize(),.40*K).addScaledVector(fw,(.60+at*.10)*K)}
+   const mm=frame(o,fw,UP,sc,Math.sin(d*1.1+t*2.4)*(.03+.05*mv)+(h?.05*Math.sin(t*1.7):0)),X=new V().setFromMatrixColumn(mm,0).normalize(),pt=(x,y,z)=>new V(x*K,y*K,z*K).applyMatrix4(mm);(h?this.head:this.seg).setMatrixAt(h?0:i-1,mm);
+   if(h){// claws gape and snap; feelers taste the air
+    const sn=Math.max(0,Math.sin(t*2.3))**8,op=.30+.10*Math.sin(t*2.9)+at*.42-.34*sn*(.4+at);for(const s of[0,1]){const m=new M4().makeTranslation((s?-.50:.50)*K,-.31*K,-.86*K).multiply(new M4().makeRotationY((s?1:-1)*op)).multiply(new M4().makeRotationX(.06));if(s)m.multiply(new M4().makeRotationZ(Math.PI));this.md.setMatrixAt(s,m.premultiply(mm));
+     const sd=s?-1:1,o2=new V(sd*.20*K,.115*K,-1.27*K),dir=new V(),e=new V();for(let j=0;j<FE;j++){const u=j/FE,ya=sd*(.42+.55*u+.22*Math.sin(t*2.7+s*1.9-j*.34)+.10*Math.sin(t*7.1+s-j*.6)*u),pi=.85-1.75*u*(1-.35*mv)+.24*Math.sin(t*2.1+s*2.6-j*.40)-.25*at;dir.set(Math.sin(ya)*Math.cos(pi),Math.sin(pi),-Math.cos(ya)*Math.cos(pi));const k=1-.62*u;e.copy(o2).addScaledVector(dir,.150*K*k**.5);bone(this.fe,s*FE+j,o2.clone().applyMatrix4(mm),e.clone().applyMatrix4(mm),UP,k**.5*(1.02-.25*u));o2.copy(e)}}
+    this.light.position.copy(pt(0,-.12,-1.75))}
+   else for(const s of[-1,1]){const k=li,c=this.ph-i*.135+(s>0?.5:0),ph=((c%1)+1)%1,st=ph<DU,u=st?ph/DU:(ph-DU)/(1-DU),e=u*u*(3-2*u),H=pt(s*.90,-.205,0),F=H.clone().addScaledVector(X,s*(1.12+.10*Math.sin(i*2.1+s))*K*sc).addScaledVector(fw,(st?A*(1-2*u):A*(2*e-1))+(i<4?.20:i>N-4?-.20:0)*K);const lift=st?0:Math.sin(u*Math.PI)*(.15+.10*mv);F.y=lift+rear*.9;
+     if(i==N){/* last pair trails like a second pair of feelers */F.copy(pt(s*(.62+.25*Math.sin(t*1.9+s)),-.35,2.0));F.y=Math.max(F.y,.10)+.05*Math.sin(t*3+s)}
+     else if(st&&this.on[k]===0&&i<9&&mv>.1)this.hits.push(F.clone());if(i<N){// a planted claw keeps the exact spot it landed on; a lifted one swings from there to the next
+      const Lk=this.lock[k]??=F.clone(),far=Math.hypot(Lk.x-F.x,Lk.z-F.z)>.75;if(st){if(this.on[k]!==1||far)Lk.copy(F);F.x=Lk.x;F.z=Lk.z}else if(!far){F.x+=(Lk.x-F.x)*(1-e)**2;F.z+=(Lk.z-F.z)*(1-e)**2}}
+     this.on[k]=st?1:0;leg(H,F,X,s,sc,lift*.5)}}
+  this.lU.count=this.lL.count=this.lT.count=li;for(const m of this.all)m.instanceMatrix.needsUpdate=true}}

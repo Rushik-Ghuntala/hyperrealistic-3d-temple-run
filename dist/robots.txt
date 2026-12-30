@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hyperrealistic-3d-ember-run.vercel.app/sitemap.xml
